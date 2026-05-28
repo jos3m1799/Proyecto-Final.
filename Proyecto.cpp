@@ -1,386 +1,223 @@
 #include <iostream>
 #include <fstream>
-#include <vector>
-#include <string>
+#include <cstring>
+#include <cmath>
 #include <iomanip>
-#include <limits>
 
 using namespace std;
-
-// ==================== STRUCT ====================
 
 struct Producto {
     int codigo;
     char nombre[50];
-    float precio;
     int stock;
+    double precio;
+    int ventasAcumuladas;
     bool activo;
 };
 
-// ==================== FUNCIONES ====================
-
-void cargarProductos(vector<Producto>& productos);
-void guardarProductos(vector<Producto>& productos);
-void registrarProducto(vector<Producto>& productos);
-void listarProductos(vector<Producto>& productos);
-void buscarPorCodigo(vector<Producto>& productos);
-void buscarPorNombre(vector<Producto>& productos);
-void actualizarStock(vector<Producto>& productos);
-void modificarPrecio(vector<Producto>& productos);
-void eliminarProducto(vector<Producto>& productos);
-void mostrarMenu();
-int validarNumero();
-
-// ==================== MENU ====================
-
-void mostrarMenu() {
-    cout << "\n======================================" << endl;
-    cout << " SISTEMA DE GESTION DE PRODUCTOS " << endl;
-    cout << "======================================" << endl;
-    cout << "1. Registrar producto" << endl;
-    cout << "2. Listar productos" << endl;
-    cout << "3. Buscar producto por codigo" << endl;
-    cout << "4. Buscar producto por nombre" << endl;
-    cout << "5. Actualizar stock" << endl;
-    cout << "6. Modificar precio" << endl;
-    cout << "7. Eliminar/desactivar producto" << endl;
-    cout << "8. Salir" << endl;
-    cout << "Seleccione una opcion: ";
-}
-
-// ==================== VALIDAR NUMERO ====================
-
-int validarNumero() {
-    int numero;
-
-    while (true) {
-        try {
-            cin >> numero;
-
-            if (cin.fail()) {
-                throw runtime_error("Entrada invalida.");
-            }
-
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            return numero;
-        }
-        catch (...) {
-            cout << "Ingrese un numero valido: ";
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        }
-    }
-}
-
-// ==================== GUARDAR PRODUCTOS ====================
-
-void guardarProductos(vector<Producto>& productos) {
-    try {
-        ofstream archivo("productos.dat", ios::binary);
-
-        if (!archivo) {
-            throw runtime_error("Error al abrir archivo.");
-        }
-
-        for (size_t i = 0; i < productos.size(); i++) {
-            archivo.write(reinterpret_cast<char*>(&productos[i]), sizeof(Producto));
-        }
-
-        archivo.close();
-    }
-    catch (...) {
-        cout << "Error al guardar productos." << endl;
-    }
-}
-
-// ==================== CARGAR PRODUCTOS ====================
-
-void cargarProductos(vector<Producto>& productos) {
-    try {
-        ifstream archivo("productos.dat", ios::binary);
-
-        if (!archivo) {
-            return;
-        }
-
-        Producto p;
-
-        while (archivo.read(reinterpret_cast<char*>(&p), sizeof(Producto))) {
-            productos.push_back(p);
-        }
-
-        archivo.close();
-    }
-    catch (...) {
-        cout << "Error al cargar productos." << endl;
-    }
-}
-
-// ==================== REGISTRAR PRODUCTO ====================
-
-void registrarProducto(vector<Producto>& productos) {
-    Producto nuevo;
-
-    cout << "\nIngrese codigo: ";
-    nuevo.codigo = validarNumero();
-
-    for (size_t i = 0; i < productos.size(); i++) {
-        if (productos[i].codigo == nuevo.codigo) {
-            cout << "El codigo ya existe." << endl;
-            return;
-        }
-    }
-
-    cout << "Ingrese nombre: ";
-    cin.getline(nuevo.nombre, 50);
-
-    cout << "Ingrese precio: ";
-    cin >> nuevo.precio;
-
-    cout << "Ingrese stock: ";
-    cin >> nuevo.stock;
-
-    cin.ignore();
-
-    nuevo.activo = true;
-
-    productos.push_back(nuevo);
-
-    guardarProductos(productos);
-
-    cout << "Producto registrado exitosamente." << endl;
-}
-
-// ==================== LISTAR PRODUCTOS ====================
-
-void listarProductos(vector<Producto>& productos) {
-
-    if (productos.empty()) {
-        cout << "No hay productos registrados." << endl;
-        return;
-    }
-
-    cout << "\n=========== PRODUCTOS ===========" << endl;
-
-    for (size_t i = 0; i < productos.size(); i++) {
-
-        if (productos[i].activo) {
-
-            cout << "\nCodigo: " << productos[i].codigo << endl;
-            cout << "Nombre: " << productos[i].nombre << endl;
-            cout << "Precio: Q" << fixed << setprecision(2)
-                 << productos[i].precio << endl;
-            cout << "Stock: " << productos[i].stock << endl;
-        }
-    }
-}
-
-// ==================== BUSCAR POR CODIGO ====================
-
-void buscarPorCodigo(vector<Producto>& productos) {
-
-    int codigo;
-    bool encontrado = false;
-
-    cout << "Ingrese codigo: ";
-    codigo = validarNumero();
-
-    for (size_t i = 0; i < productos.size(); i++) {
-
-        if (productos[i].codigo == codigo &&
-            productos[i].activo) {
-
-            cout << "\nProducto encontrado" << endl;
-            cout << "Nombre: "
-                 << productos[i].nombre << endl;
-            cout << "Precio: Q"
-                 << productos[i].precio << endl;
-            cout << "Stock: "
-                 << productos[i].stock << endl;
-
-            encontrado = true;
-            break;
-        }
-    }
-
-    if (!encontrado) {
-        cout << "Producto no encontrado." << endl;
-    }
-}
-
-// ==================== BUSCAR POR NOMBRE ====================
-
-void buscarPorNombre(vector<Producto>& productos) {
-
-    string nombre;
-    bool encontrado = false;
-
-    cout << "Ingrese nombre: ";
-    getline(cin, nombre);
-
-    for (size_t i = 0; i < productos.size(); i++) {
-
-        if (nombre == productos[i].nombre &&
-            productos[i].activo) {
-
-            cout << "\nProducto encontrado" << endl;
-            cout << "Codigo: "
-                 << productos[i].codigo << endl;
-            cout << "Precio: Q"
-                 << productos[i].precio << endl;
-            cout << "Stock: "
-                 << productos[i].stock << endl;
-
-            encontrado = true;
-        }
-    }
-
-    if (!encontrado) {
-        cout << "Producto no encontrado." << endl;
-    }
-}
-
-// ==================== ACTUALIZAR STOCK ====================
-
-void actualizarStock(vector<Producto>& productos) {
-
-    int codigo;
-
-    cout << "Ingrese codigo del producto: ";
-    codigo = validarNumero();
-
-    for (size_t i = 0; i < productos.size(); i++) {
-
-        if (productos[i].codigo == codigo &&
-            productos[i].activo) {
-
-            cout << "Nuevo stock: ";
-            productos[i].stock = validarNumero();
-
-            guardarProductos(productos);
-
-            cout << "Stock actualizado." << endl;
-            return;
-        }
-    }
-
-    cout << "Producto no encontrado." << endl;
-}
-
-// ==================== MODIFICAR PRECIO ====================
-
-void modificarPrecio(vector<Producto>& productos) {
-
-    int codigo;
-
-    cout << "Ingrese codigo: ";
-    codigo = validarNumero();
-
-    for (size_t i = 0; i < productos.size(); i++) {
-
-        if (productos[i].codigo == codigo &&
-            productos[i].activo) {
-
-            cout << "Nuevo precio: ";
-            cin >> productos[i].precio;
-
-            guardarProductos(productos);
-
-            cout << "Precio actualizado." << endl;
-            return;
-        }
-    }
-
-    cout << "Producto no encontrado." << endl;
-}
-
-// ==================== ELIMINAR PRODUCTO ====================
-
-void eliminarProducto(vector<Producto>& productos) {
-
-    int codigo;
-
-    cout << "Ingrese codigo: ";
-    codigo = validarNumero();
-
-    for (size_t i = 0; i < productos.size(); i++) {
-
-        if (productos[i].codigo == codigo &&
-            productos[i].activo) {
-
-            productos[i].activo = false;
-
-            guardarProductos(productos);
-
-            cout << "Producto desactivado." << endl;
-            return;
-        }
-    }
-
-    cout << "Producto no encontrado." << endl;
-}
-
-// ==================== MAIN ====================
+struct DetalleVenta {
+    int codigoProducto;
+    int cantidad;
+    double subtotalProd;
+};
+
+struct Venta {
+    int idVenta;
+    int mes; // 1 a 12
+    DetalleVenta detalles[10];
+    int cantDetalles;
+    double total;
+};
+
+void registrarProducto();
+void listarProductos();
+int buscarPorCodigo(int cod);
+void buscarPorNombre();
+void realizarVenta();
+void reporteStockBajo();
+void ordenarProductos(int criterio);
+void reporteMatrizMes();
+void exportarTxt();
+void reiniciarInventario();
+int leerEntero(string msg);
+
+
+const string ARCH_PROD = "productos.dat";
+const string ARCH_VENT = "ventas.dat";
 
 int main() {
-
-    vector<Producto> productos;
-
-    cargarProductos(productos);
-
     int opcion;
-
     do {
-
-        mostrarMenu();
-        opcion = validarNumero();
-
-        switch (opcion) {
-
-            case 1:
-                registrarProducto(productos);
-                break;
-
-            case 2:
-                listarProductos(productos);
-                break;
-
-            case 3:
-                buscarPorCodigo(productos);
-                break;
-
-            case 4:
-                buscarPorNombre(productos);
-                break;
-
-            case 5:
-                actualizarStock(productos);
-                break;
-
-            case 6:
-                modificarPrecio(productos);
-                break;
-
-            case 7:
-                eliminarProducto(productos);
-                break;
-
-             case 8:
-                crearVenta(productos);
-                break;
-
-            case 9:
-                cout << "\nGracias por usar el sistema."
-         << endl;
-                  break;
-
-            default:
-                cout << "Opcion invalida." << endl;
+        cout << "\n--- TIENDA DE CONSOLA (20 PTS) ---\n"
+             << "1. Registrar Producto  2. Listar Productos   3. Buscar por Codigo\n"
+             << "4. Buscar por Nombre   5. Realizar Venta     6. Reporte Stock Bajo\n"
+             << "7. Ordenar Productos   8. Matriz Ventas/Mes  9. Exportar TXT\n"
+             << "10. Reiniciar Todo     0. Salir\nSeleccione: ";
+        try {
+            if (!(cin >> opcion)) throw runtime_error("Entrada invalida");
+            switch (opcion) {
+                case 1: registrarProducto(); break;
+                case 2: listarProductos(); break;
+                case 3: { int c = leerEntero("Codigo: "); int pos = buscarPorCodigo(c); if(pos != -1) cout << "Existe.\n"; break; }
+                case 4: buscarPorNombre(); break;
+                case 5: realizarVenta(); break;
+                case 6: reporteStockBajo(); break;
+                case 7: { int crit = leerEntero("1.Precio Asc 2.Precio Desc 3.Stock Asc 4.Ventas Desc: "); ordenarProductos(crit); break; }
+                case 8: reporteMatrizMes(); break;
+                case 9: exportarTxt(); break;
+                case 10: reiniciarInventario(); break;
+            }
+        } catch (exception &e) {
+            cout << "Error: " << e.what() << endl;
+            cin.clear(); cin.ignore(10000, '\n');
         }
-
-    } while (opcion != 9);
-
-    cout << "\nPrograma creado por Jose Argueta" << endl;
-
+    } while (opcion != 0);
     return 0;
 }
+
+int leerEntero(string msg) {
+    int n; cout << msg;
+    if (!(cin >> n)) throw invalid_argument("Debe ser un numero entero.");
+    return n;
+}
+
+void registrarProducto() {
+    ofstream arch(ARCH_PROD, ios::binary | ios::app);
+    if (!arch) throw runtime_error("Error al abrir archivo de productos.");
+    Producto p;
+    p.codigo = leerEntero("Codigo: ");
+    if (buscarPorCodigo(p.codigo) != -1) { cout << "Codigo ya existe.\n"; return; }
+    cout << "Nombre: "; cin.ignore(); cin.getline(p.nombre, 50);
+    p.stock = leerEntero("Stock inicial: ");
+    cout << "Precio (Q): "; cin >> p.precio;
+    p.ventasAcumuladas = 0; p.activo = true;
+    arch.write((char*)&p, sizeof(Producto));
+    arch.close();
+    cout << "Producto registrado con exito.\n";
+}
+
+void listarProductos() {
+    ifstream arch(ARCH_PROD, ios::binary);
+    if (!arch) return;
+    Producto p;
+    cout << "\nCOD\tNOMBRE\t\tSTOCK\tPRECIO\tVENTAS\n---------------------------------------\n";
+    while (arch.read((char*)&p, sizeof(Producto))) {
+        if (p.activo)
+            cout << p.codigo << "\t" << p.nombre << "\t\t" << p.stock << "\tQ" << p.precio << "\t" << p.ventasAcumuladas << "\n";
+    }
+    arch.close();
+}
+
+int buscarPorCodigo(int cod) { 
+    ifstream arch(ARCH_PROD, ios::binary);
+    if (!arch) return -1;
+    Producto p; int pos = 0;
+    while (arch.read((char*)&p, sizeof(Producto))) {
+        if (p.activo && p.codigo == cod) {
+            arch.close(); return pos;
+        }
+        pos++;
+    }
+    arch.close(); return -1;
+}
+
+void buscarPorNombre() { 
+    ifstream arch(ARCH_PROD, ios::binary);
+    if (!arch) return;
+    char nom[50]; cout << "Nombre a buscar: "; cin.ignore(); cin.getline(nom, 50);
+    Producto p; bool f = false;
+    while (arch.read((char*)&p, sizeof(Producto))) {
+        if (p.activo && strcmp(p.nombre, nom) == 0) {
+            cout << "Encontrado! Cod: " << p.codigo << " Stock: " << p.stock << " Precio: Q" << p.precio << endl;
+            f = true; break;
+        }
+    }
+    if(!f) cout << "No encontrado.\n";
+    arch.close();
+}
+
+void realizarVenta() {
+    Venta v; v.idVenta = rand() % 1000; v.cantDetalles = 0; v.total = 0;
+    v.mes = leerEntero("Ingrese el mes de la venta (1-12): ");
+    if (v.mes < 1 || v.mes > 12) throw out_of_range("Mes invalido.");
+
+    int continuar = 1, cantArticulosTotales = 0;
+    double subtotal = 0;
+
+    fstream archProd(ARCH_PROD, ios::binary | ios::in | ios::out);
+    if (!archProd) throw runtime_error("Error en inventario.");
+
+    while (continuar == 1 && v.cantDetalles < 10) {
+        int cod = leerEntero("Codigo del producto: ");
+        int pos = buscarPorCodigo(cod);
+        if (pos == -1) { cout << "No existe.\n"; continue; }
+
+        Producto p;
+        archProd.seekg(pos * sizeof(Producto));
+        archProd.read((char*)&p, sizeof(Producto));
+
+        int cant = leerEntero("Cantidad a comprar: ");
+        if (cant > p.stock) { cout << "Stock insuficiente. Disponible: " << p.stock << endl; continue; }
+
+        p.stock -= cant;
+        p.ventasAcumuladas += cant;
+        archProd.seekp(pos * sizeof(Producto));
+        archProd.write((char*)&p, sizeof(Producto));
+
+    
+        v.detalles[v.cantDetalles] = {p.codigo, cant, cant * p.precio};
+        subtotal += v.detalles[v.cantDetalles].subtotalProd;
+        cantArticulosTotales += cant;
+        v.cantDetalles++;
+
+        continuar = leerEntero("¿Agregar otro producto? (1=Si, 0=No): ");
+    }
+    archProd.close();
+
+    if (v.cantDetalles == 0) return;
+
+    double descuento = 0;
+    if (subtotal > 500) descuento += 0.05;      
+    if (cantArticulosTotales % 5 == 0) descuento += 0.02; 
+
+    double totalConDesc = subtotal * (1 - descuento);
+    v.total = round((totalConDesc * 1.12) * 100.0) / 100.0; 
+
+    ofstream archVent(ARCH_VENT, ios::binary | ios::app);
+    archVent.write((char*)&v, sizeof(Venta));
+    archVent.close();
+
+    cout << "\n--- FACTURA ---\nSubtotal: Q" << subtotal << "\nDescuento: " << (descuento * 100) 
+         << "%\nTotal (+IVA): Q" << fixed << setprecision(2) << v.total << "\n";
+}
+void reporteStockBajo() {
+    ifstream arch(ARCH_PROD, ios::binary);
+    Producto p; cout << "\n--- PRODUCTOS BAJO STOCK (Menor a 5 unidades) ---\n";
+    while(arch.read((char*)&p, sizeof(Producto))) {
+        if(p.activo && p.stock < 5) cout << p.nombre << " -> Solo quedan: " << p.stock << "\n";
+    }
+    arch.close();
+}
+
+void ordenarProductos(int criterio) {
+    Producto arr[100]; int n = 0;
+    ifstream archIn(ARCH_PROD, ios::binary);
+    while(archIn.read((char*)&arr[n], sizeof(Producto)) && n < 100) { if(arr[n].activo) n++; }
+    archIn.close();
+
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = i + 1; j < n; j++) {
+            bool intercambiar = false;
+            if (criterio == 1 && arr[i].precio > arr[j].precio) intercambiar = true;       
+            if (criterio == 2 && arr[i].precio < arr[j].precio) intercambiar = true;       
+            if (criterio == 3 && arr[i].stock > arr[j].stock) intercambiar = true;         
+            if (criterio == 4 && arr[i].ventasAcumuladas < arr[j].ventasAcumuladas) intercambiar = true; 
+            
+            if (intercambiar) { swap(arr[i], arr[j]); }
+        }
+    }
+
+    cout << "\n--- PRODUCTOS ORDENADOS ---\n";
+    for(int i=0; i<n; i++) cout << arr[i].nombre << " | Precio: Q" << arr[i].precio << " | Stock: " << arr[i].stock << " | Ventas: " << arr[i].ventasAcumuladas << endl;
+}
+
