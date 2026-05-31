@@ -1,0 +1,2 @@
+--- REPORTE FINAL DE INVENTARIO ---
+Cod: 10 | Pasta | Stock: 8 | Precio: Q5.5
