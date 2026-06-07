@@ -1,0 +1,4 @@
+--- REPORTE FINAL DE INVENTARIO ---
+Cod: 10 | Pasta | Stock: 6 | Precio: Q5.5
+Cod: 15 | Colgate | Stock: 15 | Precio: Q10
+Cod: 20 | Cepillo de dientes | Stock: 15 | Precio: Q5.5
